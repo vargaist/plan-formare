@@ -1,0 +1,653 @@
+{% extends 'base.html' %}
+{% block title %}{{ tema.titlu }}{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ── Presentation Viewer ── */
+.pres-wrapper {
+    background: #0f1923;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    margin-bottom: 1.5rem;
+}
+.pres-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: #1c2b3a;
+}
+.pres-topbar-title {
+    color: #cdd9e5;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 60%;
+}
+.pres-topbar-counter {
+    color: #7a8fa6;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+.pres-progress {
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+}
+.pres-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #0d6efd, #3dc8ff);
+    transition: width 0.35s ease;
+}
+
+/* Stage – 16:9 ratio */
+.pres-stage {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    background: #ffffff;
+}
+.pres-slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: 36px 48px 28px;
+    overflow: hidden;
+}
+.pres-slide.active { display: flex; }
+
+/* Title slide (first slide special) */
+.pres-slide.is-title-slide {
+    background: linear-gradient(135deg, #0d3c7a 0%, #1a6fd8 100%);
+    color: white;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.pres-slide.is-title-slide .pres-title {
+    font-size: 2.2rem;
+    color: white;
+    border-left: none;
+    padding-left: 0;
+    text-align: center;
+    margin-bottom: 16px;
+}
+.pres-slide.is-title-slide .pres-bullet { color: rgba(255,255,255,0.85); }
+.pres-slide.is-title-slide .pres-bullet.level-0::before { color: #7dd3fc; }
+
+.pres-title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #0d3c7a;
+    border-left: 5px solid #1a6fd8;
+    padding-left: 14px;
+    margin-bottom: 18px;
+    line-height: 1.3;
+    flex-shrink: 0;
+}
+.pres-body {
+    display: flex;
+    gap: 28px;
+    flex: 1;
+    overflow: hidden;
+}
+.pres-content {
+    flex: 1.3;
+    overflow: auto;
+    padding-right: 4px;
+}
+.pres-images {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    overflow: hidden;
+}
+.pres-images img {
+    max-width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+}
+/* Image-only slide */
+.pres-body.images-only {
+    justify-content: center;
+    align-items: center;
+}
+.pres-body.images-only .pres-images {
+    flex: none;
+    max-width: 90%;
+}
+.pres-body.images-only .pres-images img { max-height: 320px; }
+
+.pres-bullet {
+    padding: 3px 0;
+    line-height: 1.65;
+    color: #1e293b;
+}
+.pres-bullet.level-0 { font-size: 1.02rem; margin-bottom: 4px; }
+.pres-bullet.level-0::before {
+    content: "●";
+    color: #1a6fd8;
+    margin-right: 9px;
+    font-size: 0.55rem;
+    vertical-align: middle;
+}
+.pres-bullet.level-1 {
+    padding-left: 22px;
+    font-size: 0.93rem;
+    color: #374151;
+}
+.pres-bullet.level-1::before {
+    content: "–";
+    color: #6b7280;
+    margin-right: 7px;
+}
+.pres-bullet.level-2 {
+    padding-left: 44px;
+    font-size: 0.87rem;
+    color: #6b7280;
+}
+.pres-bullet.level-2::before {
+    content: "›";
+    color: #9ca3af;
+    margin-right: 6px;
+}
+
+/* Quiz launch slide */
+.pres-slide.pres-quiz-slide {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.pres-quiz-slide .quiz-icon {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    background: #0d6efd;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 4px 24px rgba(13,110,253,0.35);
+    animation: pulse-ring 2s ease infinite;
+}
+@keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(13,110,253,0.45); }
+    70%  { box-shadow: 0 0 0 18px rgba(13,110,253,0); }
+    100% { box-shadow: 0 0 0 0 rgba(13,110,253,0); }
+}
+.pres-quiz-slide h2 { color: #0d3c7a; font-weight: 800; font-size: 1.9rem; }
+.pres-quiz-slide p  { color: #4b5563; font-size: 1.05rem; }
+.countdown-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-top: 10px;
+}
+.countdown-badge span { font-weight: 700; color: #0d6efd; }
+
+/* Navigation bar */
+.pres-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: #1c2b3a;
+    gap: 12px;
+}
+.pres-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    flex: 1;
+}
+.pres-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    cursor: default;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+.pres-dot.visited  { background: rgba(255,255,255,0.55); }
+.pres-dot.active   { background: #3b9dff; transform: scale(1.5); }
+.pres-dot.quiz-dot { background: rgba(52,211,153,0.4); }
+.pres-dot.quiz-dot.active { background: #34d399; transform: scale(1.5); }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .pres-slide { padding: 18px 20px 14px; }
+    .pres-title { font-size: 1.1rem; }
+    .pres-bullet.level-0 { font-size: 0.88rem; }
+    .pres-body { gap: 12px; }
+    .pres-images img { max-height: 160px; }
+    .pres-quiz-slide h2 { font-size: 1.3rem; }
+    .pres-quiz-slide .quiz-icon { width: 64px; height: 64px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+
+        <!-- Header -->
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{{ url_for('teme_lista') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div>
+                <h4 class="fw-bold mb-0">{{ tema.titlu }}</h4>
+                <small class="text-muted">
+                    {% if tema.trimestrial and trimestru %}
+                    <i class="fas fa-sync-alt me-1"></i>{{ trimestre[trimestru] }} {{ tema.an }}
+                    {% else %}
+                    <i class="fas fa-calendar-alt me-1"></i>{{ luni[tema.luna] }} {{ tema.an }}
+                    {% endif %}
+                    &nbsp;|&nbsp;
+                    <i class="fas fa-user me-1"></i>{{ user.nume }} &mdash; {{ user.sectie }}
+                </small>
+            </div>
+            {% if sesiune_admis %}
+            <span class="badge bg-success ms-auto fs-6 px-3 py-2">
+                <i class="fas fa-check-circle me-1"></i>ADMIS
+            </span>
+            {% endif %}
+        </div>
+        {% if tema.trimestrial and trimestru %}
+        <div class="d-flex gap-2 mb-3 flex-wrap">
+            {% for t_nr, t_label in trimestre.items() %}
+            <a href="{{ url_for('tema_view', tema_id=tema.id, trimestru=t_nr) }}"
+               class="btn btn-sm {% if t_nr == trimestru %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                {{ t_label }}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if tema.descriere %}
+        <div class="alert alert-info border-0">
+            <i class="fas fa-info-circle me-2"></i>{{ tema.descriere }}
+        </div>
+        {% endif %}
+
+        <!-- ═══════════ PRESENTATION VIEWER ═══════════ -->
+        {% if slides %}
+        {% set quiz_slide = (nr_intrebari >= 5 and not sesiune_admis and nr_tentative < max_tentative) %}
+        {% set total_steps = slides|length + (1 if quiz_slide else 0) %}
+
+        <div class="pres-wrapper">
+
+            <!-- Top bar -->
+            <div class="pres-topbar">
+                <span class="pres-topbar-title">
+                    <i class="fas fa-file-powerpoint me-2" style="color:#f87171"></i>{{ tema.titlu }}
+                </span>
+                <span class="pres-topbar-counter" id="topCounter">1 / {{ total_steps }}</span>
+            </div>
+
+            <!-- Progress -->
+            <div class="pres-progress">
+                <div class="pres-progress-bar" id="presProgressBar"
+                     style="width: {{ (1 / total_steps * 100)|round(1) }}%"></div>
+            </div>
+
+            <!-- Stage -->
+            <div class="pres-stage" id="presStage">
+
+                {% for slide in slides %}
+                <div class="pres-slide {% if loop.first %}active{% endif %}"
+                     data-index="{{ loop.index0 }}">
+
+                    {% if slide.image %}
+                    {# Slide ca imagine PNG (exportat din PowerPoint) #}
+                    <img src="{{ url_for('serve_slide_image', tema_id=tema.id, filename=slide.image) }}"
+                         alt="Slide {{ loop.index }}"
+                         style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;">
+                    {% else %}
+                    {# Fallback: text extras din PPTX #}
+                    {% if slide.title %}
+                    <div class="pres-title">{{ slide.title }}</div>
+                    {% endif %}
+                    {% if slide.content or slide.images %}
+                    <div class="pres-body{% if slide.images and not slide.content %} images-only{% endif %}">
+                        {% if slide.content %}
+                        <div class="pres-content">
+                            {% for item in slide.content %}
+                            <div class="pres-bullet level-{{ item.level }}{% if item.bold %} fw-bold{% endif %}">
+                                {{ item.text }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        {% if slide.images %}
+                        <div class="pres-images">
+                            {% for img in slide.images %}
+                            <img src="{{ url_for('serve_slide_image', tema_id=tema.id, filename=img) }}" alt="">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% elif not slide.title %}
+                    <div class="pres-body" style="align-items:center;justify-content:center;">
+                        <span class="text-muted"><i class="fas fa-image fa-2x"></i></span>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+
+                </div>
+                {% endfor %}
+
+                <!-- Quiz launch slide -->
+                {% if quiz_slide %}
+                <div class="pres-slide pres-quiz-slide" data-index="{{ slides|length }}">
+                    <div class="quiz-icon">
+                        <i class="fas fa-graduation-cap fa-2x text-white"></i>
+                    </div>
+                    <h2 class="mb-2">Prezentare finalizată!</h2>
+                    <p class="mb-4">Ai parcurs toate slide-urile. Ești pregătit pentru evaluare?</p>
+                    <a href="{{ url_for('quiz', tema_id=tema.id, trimestru=trimestru if trimestru else none) }}"
+                       class="btn btn-primary btn-lg px-5 py-2 fs-5" id="btnStartQuiz">
+                        <i class="fas fa-play-circle me-2"></i>Începe Evaluarea
+                    </a>
+                    <div class="countdown-badge">
+                        <i class="fas fa-clock"></i>
+                        Pornire automată în <span id="countdown">5</span>s
+                    </div>
+                </div>
+                {% endif %}
+
+            </div><!-- /pres-stage -->
+
+            <!-- Navigation -->
+            <div class="pres-nav">
+                <button class="btn btn-sm btn-outline-light" id="btnPrev" onclick="prevSlide()" disabled>
+                    <i class="fas fa-chevron-left me-1"></i><span class="d-none d-sm-inline">Anterior</span>
+                </button>
+
+                <div class="pres-dots" id="presDots">
+                    {% for slide in slides %}
+                    <span class="pres-dot {% if loop.first %}active{% endif %}" data-idx="{{ loop.index0 }}"
+                          title="Slide {{ loop.index }}"></span>
+                    {% endfor %}
+                    {% if quiz_slide %}
+                    <span class="pres-dot quiz-dot" data-idx="{{ slides|length }}" title="Evaluare"></span>
+                    {% endif %}
+                </div>
+
+                <button class="btn btn-sm btn-primary" id="btnNext" onclick="nextSlide()">
+                    <span class="d-none d-sm-inline">Următor</span><i class="fas fa-chevron-right ms-1"></i>
+                </button>
+            </div>
+
+        </div><!-- /pres-wrapper -->
+
+        <!-- Keyboard hint -->
+        <p class="text-muted small text-center mb-4" style="margin-top:-0.75rem">
+            <i class="fas fa-keyboard me-1"></i>Poți folosi și tastele <kbd>←</kbd> <kbd>→</kbd> sau <kbd>Space</kbd>
+        </p>
+
+        {% elif tema.fisier_pdf %}
+        <!-- ═══════════ PDF CA PREZENTARE PRINCIPALĂ ═══════════ -->
+        {% set quiz_avail = (nr_intrebari >= 5 and not sesiune_admis and nr_tentative < max_tentative) %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-file-pdf me-2"></i>Prezentare — {{ tema.titlu }}</span>
+                <a href="{{ url_for('serve_pdf', filename=tema.fisier_pdf) }}" class="btn btn-sm btn-light" target="_blank">
+                    <i class="fas fa-external-link-alt me-1"></i>Deschide
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <iframe src="{{ url_for('serve_pdf', filename=tema.fisier_pdf) }}#toolbar=1&navpanes=1&scrollbar=1"
+                        class="w-100" style="height:75vh; min-height:500px; border:none;"
+                        id="pdfFrame"></iframe>
+            </div>
+            <div class="card-footer bg-light text-center py-3">
+                {% if quiz_avail %}
+                <p class="text-muted small mb-2">Parcurge tot documentul, apoi începe evaluarea.</p>
+                <a href="{{ url_for('quiz', tema_id=tema.id, trimestru=trimestru if trimestru else none) }}"
+                   class="btn btn-primary btn-lg px-5">
+                    <i class="fas fa-play-circle me-2"></i>Începe Evaluarea
+                </a>
+                {% elif sesiune_admis %}
+                <span class="badge bg-success px-3 py-2 fs-6">
+                    <i class="fas fa-check-circle me-1"></i>ADMIS — {{ sesiune_admis.scor }}/5
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% elif tema.fisier_ppt %}
+        <!-- PPT disponibil dar fără slide-uri extrase -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body text-center py-4">
+                <i class="fas fa-file-powerpoint fa-3x text-danger mb-3"></i>
+                <h6>Prezentare disponibilă</h6>
+                <a href="{{ url_for('serve_pptx', filename=tema.fisier_ppt) }}" class="btn btn-danger" download>
+                    <i class="fas fa-download me-2"></i>Descarcă Prezentarea PPT
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ═══════════ VIDEO ═══════════ -->
+        {% if tema.fisier_video %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-dark text-white">
+                <i class="fas fa-video me-2"></i>Înregistrare Video
+            </div>
+            <div class="card-body p-0">
+                <video id="videoPlayer" controls class="w-100" style="max-height:480px; background:#000;">
+                    <source src="{{ url_for('serve_video', filename=tema.fisier_video) }}">
+                    Browserul tău nu suportă redarea video.
+                </video>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ═══════════ EVALUARE ═══════════ -->
+        {% set quiz_url = url_for('quiz', tema_id=tema.id, trimestru=trimestru if trimestru else none) %}
+        {% if nr_intrebari >= 5 %}
+        <div class="card border-0 shadow-sm {% if slides %}mt-2{% endif %}">
+            <div class="card-body text-center py-4">
+
+                {% if sesiune_admis %}
+                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                <h5 class="text-success fw-bold">Ai obținut calificativul ADMIS!</h5>
+                <p class="text-muted">
+                    Scor: <strong>{{ sesiune_admis.scor }}/5</strong> &nbsp;|&nbsp;
+                    Tentativa: {{ sesiune_admis.tentativa }} din {{ max_tentative }}
+                    {% if tema.trimestrial and trimestru %}&nbsp;|&nbsp; {{ trimestre[trimestru] }}{% endif %}
+                </p>
+                <a href="{{ url_for('rezultat', sesiune_id=sesiune_admis.id) }}" class="btn btn-outline-success">
+                    <i class="fas fa-eye me-2"></i>Vezi Rezultatul
+                </a>
+
+                {% elif nr_tentative >= max_tentative %}
+                <i class="fas fa-times-circle fa-3x text-danger mb-3"></i>
+                <h5 class="text-danger fw-bold">Ai utilizat toate cele {{ max_tentative }} încercări</h5>
+                {% if ultima_sesiune %}
+                <p class="text-muted">Scor maxim: <strong>{{ ultima_sesiune.scor }}/5</strong> — RESPINS</p>
+                <a href="{{ url_for('rezultat', sesiune_id=ultima_sesiune.id) }}" class="btn btn-outline-secondary mt-1">
+                    <i class="fas fa-eye me-2"></i>Vezi Ultimul Rezultat
+                </a>
+                {% endif %}
+                <p class="text-muted small mt-2">Contactează administratorul pentru deblocare.</p>
+
+                {% elif nr_tentative > 0 %}
+                <i class="fas fa-redo-alt fa-3x text-warning mb-3"></i>
+                <h5 class="text-warning fw-bold">Nu ai obținut calificativul ADMIS</h5>
+                {% if ultima_sesiune %}
+                <p class="text-muted">Ultimul scor: <strong>{{ ultima_sesiune.scor }}/5</strong></p>
+                {% endif %}
+                <div class="d-flex align-items-center justify-content-center gap-2 mb-3">
+                    {% for t in range(max_tentative) %}
+                    <span class="badge {% if t < nr_tentative %}bg-danger{% else %}bg-light text-muted border{% endif %} px-3 py-2">
+                        Tentativa {{ t + 1 }}
+                    </span>
+                    {% endfor %}
+                </div>
+                <p class="text-muted small mb-3">Mai ai <strong>{{ max_tentative - nr_tentative }}</strong> încercări disponibile.</p>
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
+                    {% if ultima_sesiune %}
+                    <a href="{{ url_for('rezultat', sesiune_id=ultima_sesiune.id) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-eye me-2"></i>Ultimul Rezultat
+                    </a>
+                    {% endif %}
+                    <a href="{{ quiz_url }}" class="btn btn-warning btn-lg px-4">
+                        <i class="fas fa-redo-alt me-2"></i>Încearcă din Nou (tentativa {{ nr_tentative + 1 }})
+                    </a>
+                </div>
+
+                {% else %}
+                <i class="fas fa-question-circle fa-3x text-primary mb-3"></i>
+                <h5>Ești pregătit pentru evaluare?</h5>
+                <p class="text-muted">5 întrebări &nbsp;|&nbsp; <strong>{{ max_tentative }} încercări</strong> disponibile
+                    {% if tema.trimestrial and trimestru %}&nbsp;|&nbsp; {{ trimestre[trimestru] }}{% endif %}
+                </p>
+                <a href="{{ quiz_url }}" class="btn btn-primary btn-lg px-5">
+                    <i class="fas fa-play-circle me-2"></i>Începe Evaluarea
+                </a>
+                {% endif %}
+
+            </div>
+        </div>
+        {% elif not slides and not tema.fisier_pdf %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-4 text-muted">
+                <i class="fas fa-clock fa-2x mb-2 d-block" style="opacity:.4"></i>
+                <p>Quiz-ul pentru această temă nu este disponibil încă.</p>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const totalSlides = {{ slides|length if slides else 0 }};
+    const hasQuizSlide = {{ 'true' if (slides and nr_intrebari >= 5 and not sesiune_admis and nr_tentative < max_tentative) else 'false' }};
+    const quizUrl = "{{ url_for('quiz', tema_id=tema.id, trimestru=trimestru if trimestru else none) }}";
+    const allSteps = totalSlides + (hasQuizSlide ? 1 : 0);
+
+    if (allSteps === 0) return;
+
+    let cur = 0;
+    let countdownTimer = null;
+
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const progressBar = document.getElementById('presProgressBar');
+    const topCounter = document.getElementById('topCounter');
+    const dots = document.querySelectorAll('.pres-dot');
+    const slides = document.querySelectorAll('.pres-slide');
+
+    function render() {
+        // Slides
+        slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+
+        // Dots
+        dots.forEach((d, i) => {
+            d.classList.toggle('active', i === cur);
+            d.classList.toggle('visited', i < cur);
+        });
+
+        // Progress
+        const pct = ((cur + 1) / allSteps * 100).toFixed(1);
+        if (progressBar) progressBar.style.width = pct + '%';
+
+        // Counter
+        if (topCounter) topCounter.textContent = (cur + 1) + ' / ' + allSteps;
+
+        // Buttons
+        btnPrev.disabled = cur === 0;
+        if (cur === allSteps - 1 && !hasQuizSlide) {
+            // Last real slide, no quiz slide
+            btnNext.disabled = true;
+            btnNext.innerHTML = '<i class="fas fa-check ms-1"></i>';
+        } else if (cur === allSteps - 1 && hasQuizSlide) {
+            // Should not happen (quiz slide IS the last)
+            btnNext.disabled = true;
+        } else if (cur === totalSlides - 1 && hasQuizSlide) {
+            // Last content slide, next = quiz
+            btnNext.disabled = false;
+            btnNext.innerHTML = '<span class="d-none d-sm-inline">Evaluare</span><i class="fas fa-graduation-cap ms-1"></i>';
+            btnNext.className = 'btn btn-sm btn-success';
+        } else {
+            btnNext.disabled = false;
+            btnNext.innerHTML = '<span class="d-none d-sm-inline">Următor</span><i class="fas fa-chevron-right ms-1"></i>';
+            btnNext.className = 'btn btn-sm btn-primary';
+        }
+
+        // Quiz slide countdown
+        if (hasQuizSlide && cur === totalSlides) {
+            startCountdown();
+        } else {
+            stopCountdown();
+        }
+    }
+
+    function startCountdown() {
+        if (countdownTimer) return;
+        let secs = 5;
+        const el = document.getElementById('countdown');
+        if (el) el.textContent = secs;
+        countdownTimer = setInterval(function() {
+            secs--;
+            if (el) el.textContent = secs;
+            if (secs <= 0) {
+                clearInterval(countdownTimer);
+                window.location.href = quizUrl;
+            }
+        }, 1000);
+    }
+
+    function stopCountdown() {
+        if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    }
+
+    window.nextSlide = function() {
+        if (cur < allSteps - 1) { cur++; render(); }
+    };
+    window.prevSlide = function() {
+        if (cur > 0) { cur--; render(); }
+    };
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+            e.preventDefault(); window.nextSlide();
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault(); window.prevSlide();
+        }
+    });
+
+    // Video ended → redirect to quiz
+    const video = document.getElementById('videoPlayer');
+    if (video && {{ 'true' if (nr_intrebari >= 5 and not sesiune_admis and nr_tentative < max_tentative) else 'false' }}) {
+        video.addEventListener('ended', function() {
+            setTimeout(function() { window.location.href = quizUrl; }, 800);
+        });
+    }
+
+    render();
+})();
+</script>
+{% endblock %}

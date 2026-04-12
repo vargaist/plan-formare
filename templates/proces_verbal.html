@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proces Verbal Nr. {{ sesiune_nr }} — {{ sesiune.titlu }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Times New Roman', serif; font-size: 12pt; color: #000; background: #fff; }
+
+        .page { max-width: 21cm; margin: 0 auto; padding: 2cm 2.5cm; min-height: 29.7cm; }
+
+        .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 20px; }
+        .header .spital-name { font-size: 14pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        .header .spital-sub { font-size: 11pt; margin-top: 4px; }
+        .header .logo-placeholder { width: 80px; height: 80px; border: 2px dashed #ccc; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 9pt; }
+
+        .doc-title { text-align: center; margin: 24px 0 8px; font-size: 16pt; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; }
+        .doc-subtitle { text-align: center; font-size: 11pt; margin-bottom: 24px; }
+        .doc-nr { text-align: center; font-size: 11pt; margin-bottom: 24px; }
+
+        .sectiune { margin-bottom: 18px; }
+        .sectiune p { line-height: 1.8; text-align: justify; }
+        .sectiune p span.val { font-weight: bold; border-bottom: 1px solid #000; padding: 0 4px; min-width: 120px; display: inline-block; }
+
+        table.info { width: 100%; border-collapse: collapse; margin: 16px 0; }
+        table.info td { padding: 8px 12px; border: 1px solid #333; font-size: 11pt; }
+        table.info td.label { font-weight: bold; background: #f5f5f5; width: 40%; }
+
+        .scor-box { border: 2px solid #000; padding: 16px 24px; margin: 20px 0; text-align: center; }
+        .scor-box .scor-nr { font-size: 28pt; font-weight: bold; }
+        .scor-box .calificativ { font-size: 18pt; font-weight: bold; margin-top: 4px; letter-spacing: 3px; }
+        .calificativ.admis { color: #155724; }
+        .calificativ.respins { color: #721c24; }
+
+        .semnaturi { margin-top: 40px; display: flex; justify-content: space-between; gap: 40px; }
+        .semnatura-box { flex: 1; text-align: center; }
+        .semnatura-box .linie { border-top: 1px solid #000; margin-top: 50px; padding-top: 6px; font-size: 10pt; }
+
+        .footer-pv { margin-top: 40px; border-top: 1px solid #ccc; padding-top: 10px; text-align: center; font-size: 9pt; color: #555; }
+
+        .legal-text { font-size: 10pt; line-height: 1.6; margin-top: 16px; text-align: justify; }
+
+        /* Print styles */
+        @media print {
+            body { background: white; }
+            .page { padding: 1.5cm 2cm; margin: 0; max-width: 100%; }
+            .no-print { display: none !important; }
+            @page { size: A4; margin: 0; }
+        }
+
+        /* Screen only */
+        @media screen {
+            body { background: #e8e8e8; }
+            .page { box-shadow: 0 4px 20px rgba(0,0,0,0.2); margin: 20px auto; }
+            .print-bar { position: fixed; top: 0; left: 0; right: 0; background: #1a5276; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 100; font-family: Arial, sans-serif; }
+            .print-bar .btn-print { background: #27ae60; color: white; border: none; padding: 8px 24px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; }
+            .print-bar .btn-back { background: transparent; color: white; border: 1px solid white; padding: 6px 16px; border-radius: 4px; cursor: pointer; font-size: 12px; text-decoration: none; }
+            body { padding-top: 55px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Bara de printare (doar pe ecran) -->
+<div class="print-bar no-print">
+    <div>
+        <a href="javascript:history.back()" class="btn-back">&#8592; Înapoi</a>
+    </div>
+    <div style="font-weight:bold; font-size:14px;">
+        &#128452; Spital Municipal Dr. Gheorghe Marinescu &mdash; Proces Verbal Instruire
+    </div>
+    <div>
+        <button class="btn-print" onclick="window.print()">&#128438; Tipărire / Salvare PDF</button>
+    </div>
+</div>
+
+<div class="page">
+
+    <!-- Antet -->
+    <div class="header">
+        <div class="logo-placeholder">LOGO</div>
+        <div class="spital-name">Spital Municipal Dr. Gheorghe Marinescu</div>
+        <div class="spital-sub">Serviciul Resurse Umane &mdash; Educație Medicală Continuă</div>
+    </div>
+
+    <!-- Titlu document -->
+    <div class="doc-title">Proces Verbal</div>
+    <div class="doc-subtitle">de instruire în cadrul programului de educație continuă</div>
+    <div class="doc-nr">Nr. <strong>{{ sesiune_nr }}</strong> &nbsp;/&nbsp; Data: <strong>{{ data_formatata }}</strong></div>
+
+    <!-- Date participant -->
+    <div class="sectiune">
+        <p>
+            Subsemnatul/Subsemnata <span class="val">{{ sesiune.nume }}</span>,
+            funcție: <span class="val">{{ sesiune.functie }}</span>,
+            secție/compartiment: <span class="val">{{ sesiune.sectie }}</span>,
+            tip personal: <span class="val">{{ 'Medical' if sesiune.tip_personal == 'medical' else 'Nonmedical' }}</span>,
+            confirm că am parcurs materialul de instruire aferent programului de educație continuă după cum urmează:
+        </p>
+    </div>
+
+    <!-- Date temă -->
+    <table class="info">
+        <tr>
+            <td class="label">Tema de instruire:</td>
+            <td><strong>{{ sesiune.titlu }}</strong></td>
+        </tr>
+        <tr>
+            <td class="label">Luna / Anul:</td>
+            <td><strong>{{ luni[sesiune.luna] }} {{ sesiune.an }}</strong></td>
+        </tr>
+        <tr>
+            <td class="label">Data evaluării:</td>
+            <td><strong>{{ data_formatata }}</strong></td>
+        </tr>
+    </table>
+
+    <!-- Scor și calificativ -->
+    <div class="scor-box">
+        <div style="font-size:11pt; margin-bottom:8px; text-transform:uppercase; letter-spacing:1px;">Rezultat Evaluare</div>
+        <div class="scor-nr">{{ sesiune.scor }} / 5</div>
+        <div style="font-size:10pt; color:#555; margin: 4px 0;">răspunsuri corecte din 5 întrebări</div>
+        <div class="calificativ {{ 'admis' if calificativ == 'ADMIS' else 'respins' }}">{{ calificativ }}</div>
+        <div style="font-size:9pt; color:#555; margin-top:6px;">(prag minim de promovare: 3/5 răspunsuri corecte)</div>
+    </div>
+
+    <!-- Text legal -->
+    <div class="legal-text">
+        Prezentul proces verbal atestă participarea și finalizarea modulului de instruire menționat mai sus,
+        în conformitate cu prevederile Ordinului Ministerului Sănătății privind educația medicală continuă și
+        cu reglementările interne ale Spitalului Municipal Dr. Gheorghe Marinescu.
+        Documentul a fost generat electronic de platforma de educație continuă a unității.
+    </div>
+
+    <!-- Semnături -->
+    <div class="semnaturi">
+        <div class="semnatura-box">
+            <div class="linie">Semnătura participantului</div>
+        </div>
+        <div class="semnatura-box">
+            <div class="linie">Responsabil Resurse Umane</div>
+        </div>
+        <div class="semnatura-box">
+            <div class="linie">Șef Secție / Coordonator</div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-pv">
+        Document generat automat &mdash; Platforma Educație Continuă &mdash; Spital Municipal Dr. Gheorghe Marinescu
+        &nbsp;|&nbsp; Nr. {{ sesiune_nr }} / {{ data_formatata }}
+    </div>
+
+</div>
+
+</body>
+</html>

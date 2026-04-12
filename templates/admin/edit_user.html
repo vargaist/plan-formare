@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Editează Cont — {{ user.nume }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{{ url_for('admin_users') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+            <div>
+                <h4 class="fw-bold mb-0"><i class="fas fa-user-edit text-primary me-2"></i>Editează Cont</h4>
+                <small class="text-muted">@{{ user.username }}</small>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Nume și Prenume</label>
+                            <input type="text" name="nume" class="form-control"
+                                   value="{{ user.nume }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Funcție</label>
+                            <select name="functie" class="form-select" required onchange="checkAltele(this,'functieAlt')">
+                                {% for f in functii %}
+                                <option value="{{ f }}" {% if user.functie == f %}selected{% endif %}>{{ f }}</option>
+                                {% endfor %}
+                                {% if user.functie not in functii %}
+                                <option value="{{ user.functie }}" selected>{{ user.functie }}</option>
+                                {% endif %}
+                            </select>
+                            <input type="text" id="functieAlt" name="functie_alt" class="form-control mt-2"
+                                   placeholder="Specificați funcția"
+                                   style="display:{% if user.functie == 'Altele' %}block{% else %}none{% endif %}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Secție</label>
+                            <select name="sectie" class="form-select" required onchange="checkAltele(this,'sectieAlt')">
+                                {% for s in sectii %}
+                                <option value="{{ s }}" {% if user.sectie == s %}selected{% endif %}>{{ s }}</option>
+                                {% endfor %}
+                                {% if user.sectie not in sectii %}
+                                <option value="{{ user.sectie }}" selected>{{ user.sectie }}</option>
+                                {% endif %}
+                            </select>
+                            <input type="text" id="sectieAlt" name="sectie_alt" class="form-control mt-2"
+                                   placeholder="Specificați secția"
+                                   style="display:{% if user.sectie == 'Altele' %}block{% else %}none{% endif %}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Tip Personal</label>
+                            <select name="tip_personal" class="form-select">
+                                <option value="medical" {% if user.tip_personal == 'medical' %}selected{% endif %}>Personal Medical</option>
+                                <option value="nonmedical" {% if user.tip_personal == 'nonmedical' %}selected{% endif %}>Personal Nonmedical</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check form-switch pb-1">
+                                <input class="form-check-input" type="checkbox" name="activ" id="activ"
+                                       {% if user.activ %}checked{% endif %}>
+                                <label class="form-check-label" for="activ">Cont activ</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h6 class="fw-bold mb-3"><i class="fas fa-key text-warning me-2"></i>Resetare Parolă <span class="text-muted fw-normal">(opțional)</span></h6>
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Parolă nouă</label>
+                            <input type="text" name="parola_noua" class="form-control"
+                                   placeholder="Lasă gol pentru a păstra parola curentă" minlength="6" autocomplete="off">
+                            <div class="form-text">Dacă completezi, utilizatorul va fi obligat să o schimbe la următorul login.</div>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="button" class="btn btn-outline-warning w-100" onclick="generatePassword()">
+                                <i class="fas fa-dice me-1"></i>Generează
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="fas fa-save me-2"></i>Salvează
+                        </button>
+                        <a href="{{ url_for('admin_users') }}" class="btn btn-outline-secondary btn-lg">Anulează</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function checkAltele(sel, inputId) {
+    document.getElementById(inputId).style.display = sel.value === 'Altele' ? 'block' : 'none';
+}
+function generatePassword() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#';
+    let pwd = '';
+    for (let i = 0; i < 8; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+    document.querySelector('input[name="parola_noua"]').value = pwd;
+    document.querySelector('input[name="parola_noua"]').type = 'text';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Educație Continuă{% endblock %} | Spital Municipal Dr. Gheorghe Marinescu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+{% set current_path = request.path %}
+
+{% if session.user_id or session.admin %}
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+            <div class="brand-icon"><i class="fas fa-hospital-alt"></i></div>
+            <div>
+                <span class="brand-text-full fw-bold">Spital Municipal <span class="fw-normal opacity-75">Dr. Gheorghe Marinescu</span></span>
+                <span class="d-md-none fw-bold">SMGM</span>
+            </div>
+        </a>
+
+        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+                aria-controls="navMenu" aria-expanded="false" aria-label="Meniu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav me-auto gap-1">
+                {% if session.user_id %}
+                <li class="nav-item">
+                    <a class="nav-link {% if '/teme' in current_path %}active{% endif %}"
+                       href="{{ url_for('teme_lista') }}">
+                        <i class="fas fa-book-open me-1"></i>Teme
+                    </a>
+                </li>
+                {% endif %}
+                {% if session.admin %}
+                <li class="nav-item">
+                    <a class="nav-link {% if current_path == '/admin' or current_path == '/admin/' %}active{% endif %}"
+                       href="{{ url_for('admin_dashboard') }}">
+                        <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/admin/users' in current_path %}active{% endif %}"
+                       href="{{ url_for('admin_users') }}">
+                        <i class="fas fa-users me-1"></i>Conturi
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/admin/tema/add' in current_path %}active{% endif %}"
+                       href="{{ url_for('admin_add_tema') }}">
+                        <i class="fas fa-plus-circle me-1"></i>Temă Nouă
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/admin/rapoarte' in current_path %}active{% endif %}"
+                       href="{{ url_for('admin_rapoarte') }}">
+                        <i class="fas fa-chart-bar me-1"></i>Rapoarte
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <ul class="navbar-nav align-items-center gap-1">
+                {% if session.user_id %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#"
+                       data-bs-toggle="dropdown" aria-expanded="false">
+                        <div style="width:30px;height:30px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;">
+                            {{ session.user_name[0]|upper if session.user_name else 'U' }}
+                        </div>
+                        <span class="d-none d-lg-inline fw-semibold" style="font-size:.85rem;">{{ session.user_name }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <li>
+                            <span class="dropdown-item-text text-muted">
+                                <i class="fas fa-user-circle me-2 text-primary"></i><strong>{{ session.user_name }}</strong>
+                            </span>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('change_password') }}">
+                                <i class="fas fa-key me-2 text-warning"></i>Schimbă Parola
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="{{ url_for('logout') }}">
+                                <i class="fas fa-sign-out-alt me-2"></i>Deconectare
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                {% elif session.admin %}
+                <li class="nav-item">
+                    <span class="nav-admin-badge d-flex align-items-center gap-1">
+                        <i class="fas fa-shield-alt"></i>Administrator
+                    </span>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_logout') }}">
+                        <i class="fas fa-sign-out-alt me-1"></i>Ieșire
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Mobile Bottom Navigation -->
+{% if session.user_id %}
+<nav class="mobile-nav d-lg-none">
+    <div class="mobile-nav-items">
+        <a href="{{ url_for('teme_lista') }}"
+           class="mobile-nav-item {% if '/teme' in current_path %}active{% endif %}">
+            <i class="fas fa-book-open"></i>
+            <span>Teme</span>
+        </a>
+        <a href="{{ url_for('change_password') }}"
+           class="mobile-nav-item {% if '/parola' in current_path %}active{% endif %}">
+            <i class="fas fa-key"></i>
+            <span>Parolă</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="mobile-nav-item">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Ieșire</span>
+        </a>
+    </div>
+</nav>
+{% elif session.admin %}
+<nav class="mobile-nav d-lg-none">
+    <div class="mobile-nav-items">
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="mobile-nav-item {% if current_path == '/admin' or current_path == '/admin/' %}active{% endif %}">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('admin_users') }}"
+           class="mobile-nav-item {% if '/admin/users' in current_path %}active{% endif %}">
+            <i class="fas fa-users"></i>
+            <span>Conturi</span>
+        </a>
+        <a href="{{ url_for('admin_add_tema') }}"
+           class="mobile-nav-item {% if '/admin/tema/add' in current_path %}active{% endif %}">
+            <i class="fas fa-plus-circle"></i>
+            <span>Temă</span>
+        </a>
+        <a href="{{ url_for('admin_rapoarte') }}"
+           class="mobile-nav-item {% if '/admin/rapoarte' in current_path %}active{% endif %}">
+            <i class="fas fa-chart-bar"></i>
+            <span>Rapoarte</span>
+        </a>
+        <a href="{{ url_for('admin_logout') }}" class="mobile-nav-item">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Ieșire</span>
+        </a>
+    </div>
+</nav>
+{% endif %}
+
+{% endif %}
+
+<div class="container-fluid py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="row justify-content-center mb-3">
+                <div class="col-lg-10">
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</div>
+
+<footer class="footer">
+    <div class="container text-center text-muted small">
+        <i class="fas fa-hospital me-1" style="color:var(--blue)"></i>
+        Spital Municipal Dr. Gheorghe Marinescu &mdash; Platforma Educație Continuă
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

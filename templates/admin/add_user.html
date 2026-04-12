@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Cont Nou{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{{ url_for('admin_users') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+            <h4 class="fw-bold mb-0"><i class="fas fa-user-plus text-primary me-2"></i>Cont Nou</h4>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Username <span class="text-danger">*</span></label>
+                            <input type="text" name="username" class="form-control"
+                                   placeholder="ex: popescu.maria" required autocomplete="off"
+                                   pattern="[a-zA-Z0-9._-]+" title="Doar litere, cifre, punct, liniuță">
+                            <div class="form-text">Fără spații, doar litere/cifre/punct/liniuță.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Parolă inițială <span class="text-danger">*</span></label>
+                            <input type="text" name="parola" class="form-control"
+                                   placeholder="min. 6 caractere" required minlength="6" autocomplete="off">
+                            <div class="form-text">Utilizatorul o poate schimba după primul login.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Nume și Prenume <span class="text-danger">*</span></label>
+                            <input type="text" name="nume" class="form-control"
+                                   placeholder="ex: Popescu Maria" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Funcție <span class="text-danger">*</span></label>
+                            <select name="functie" class="form-select" required onchange="checkAltele(this,'functieAlt')">
+                                <option value="">— Selectează funcția —</option>
+                                {% for f in functii %}
+                                <option value="{{ f }}">{{ f }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="text" id="functieAlt" name="functie_alt" class="form-control mt-2"
+                                   placeholder="Specificați funcția" style="display:none">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Secție <span class="text-danger">*</span></label>
+                            <select name="sectie" class="form-select" required onchange="checkAltele(this,'sectieAlt')">
+                                <option value="">— Selectează secția —</option>
+                                {% for s in sectii %}
+                                <option value="{{ s }}">{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="text" id="sectieAlt" name="sectie_alt" class="form-control mt-2"
+                                   placeholder="Specificați secția" style="display:none">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Tip Personal</label>
+                            <select name="tip_personal" class="form-select">
+                                <option value="medical">Personal Medical</option>
+                                <option value="nonmedical">Personal Nonmedical</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check form-switch pb-1">
+                                <input class="form-check-input" type="checkbox" name="must_change" id="mustChange" checked>
+                                <label class="form-check-label" for="mustChange">
+                                    Obligă schimbarea parolei la primul login
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="fas fa-save me-2"></i>Creează Contul
+                        </button>
+                        <a href="{{ url_for('admin_users') }}" class="btn btn-outline-secondary btn-lg">Anulează</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function checkAltele(sel, inputId) {
+    document.getElementById(inputId).style.display = sel.value === 'Altele' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

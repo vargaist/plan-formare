@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proces Verbal Secție — {{ sectie }} — {{ tema.titlu }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Times New Roman', serif; font-size: 11pt; color: #000; background: #fff; }
+        .page { max-width: 21cm; margin: 0 auto; padding: 1.5cm 2cm; min-height: 29.7cm; }
+
+        .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 16px; }
+        .header .logo-box { width: 70px; height: 70px; border: 2px dashed #ccc; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 8pt; }
+        .header .spital { font-size: 13pt; font-weight: bold; text-transform: uppercase; }
+        .header .sub { font-size: 10pt; margin-top: 2px; }
+
+        .doc-title { text-align: center; font-size: 15pt; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; margin: 18px 0 4px; }
+        .doc-subtitle { text-align: center; font-size: 10pt; margin-bottom: 6px; }
+        .doc-nr { text-align: center; font-size: 10pt; margin-bottom: 18px; }
+
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid #333; margin-bottom: 16px; }
+        .info-cell { padding: 6px 10px; border: 1px solid #ccc; font-size: 10pt; }
+        .info-cell .label { font-weight: bold; color: #333; font-size: 9pt; display: block; }
+        .info-cell .val { font-size: 11pt; }
+
+        table.participanti { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 10pt; }
+        table.participanti th { background: #333; color: #fff; padding: 7px 6px; text-align: center; font-size: 10pt; }
+        table.participanti td { padding: 6px 6px; border: 1px solid #999; vertical-align: middle; }
+        table.participanti tr:nth-child(even) td { background: #f9f9f9; }
+        table.participanti td.center { text-align: center; }
+        .admis { color: #155724; font-weight: bold; }
+        .respins { color: #721c24; font-weight: bold; }
+        .semn-cell { min-width: 90px; }
+
+        .legal { font-size: 9pt; line-height: 1.5; margin: 14px 0; text-align: justify; }
+
+        .semnaturi { display: flex; justify-content: space-between; gap: 30px; margin-top: 30px; }
+        .semnatura-box { flex: 1; text-align: center; }
+        .semnatura-box .linie { border-top: 1px solid #000; margin-top: 40px; padding-top: 5px; font-size: 9pt; }
+
+        .stats-bar { display: flex; gap: 24px; background: #f0f0f0; padding: 8px 12px; border: 1px solid #ccc; margin-bottom: 14px; font-size: 10pt; }
+        .stats-bar span { font-weight: bold; }
+
+        .footer-doc { margin-top: 30px; border-top: 1px solid #ccc; padding-top: 8px; text-align: center; font-size: 8pt; color: #666; }
+
+        @media print {
+            body { background: white; }
+            .page { margin: 0; padding: 1.2cm 1.8cm; max-width: 100%; }
+            .no-print { display: none !important; }
+            @page { size: A4; margin: 0; }
+        }
+        @media screen {
+            body { background: #ddd; }
+            .page { box-shadow: 0 4px 20px rgba(0,0,0,.2); margin: 20px auto; }
+            .print-bar { position: fixed; top: 0; left: 0; right: 0; background: #1a5276; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 100; font-family: Arial, sans-serif; }
+            .btn-print { background: #27ae60; color: white; border: none; padding: 8px 24px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; }
+            .btn-back { background: transparent; color: white; border: 1px solid white; padding: 6px 16px; border-radius: 4px; cursor: pointer; font-size: 12px; text-decoration: none; display: inline-block; }
+            body { padding-top: 55px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="print-bar no-print">
+    <a href="javascript:history.back()" class="btn-back">&#8592; Înapoi</a>
+    <div style="font-weight:bold">
+        Proces Verbal — Secția {{ sectie }} — {{ luni[tema.luna] }} {{ tema.an }}
+    </div>
+    <button class="btn-print" onclick="window.print()">&#128438; Tipărire / PDF</button>
+</div>
+
+<div class="page">
+
+    <div class="header">
+        <div class="logo-box">LOGO</div>
+        <div class="spital">Spital Municipal Dr. Gheorghe Marinescu</div>
+        <div class="sub">Educație Medicală Continuă</div>
+    </div>
+
+    <div class="doc-title">Proces Verbal</div>
+    <div class="doc-subtitle">de instruire colectivă în cadrul programului de educație continuă</div>
+    <div class="doc-nr">Nr. <strong>{{ nr_pv }}</strong> &nbsp;/&nbsp; Data: <strong>{{ data_azi }}</strong></div>
+
+    <div class="info-grid">
+        <div class="info-cell">
+            <span class="label">Tema de instruire:</span>
+            <span class="val"><strong>{{ tema.titlu }}</strong></span>
+        </div>
+        <div class="info-cell">
+            <span class="label">Luna / Anul:</span>
+            <span class="val"><strong>{{ luni[tema.luna] }} {{ tema.an }}</strong></span>
+        </div>
+        <div class="info-cell">
+            <span class="label">Secția / Compartimentul:</span>
+            <span class="val"><strong>{{ sectie }}</strong></span>
+        </div>
+        <div class="info-cell">
+            <span class="label">Data generării:</span>
+            <span class="val">{{ data_azi }}</span>
+        </div>
+    </div>
+
+    {% set nr_admisi = participanti | selectattr('scor_max', 'ge', 3) | list | length %}
+    {% set nr_total = participanti | length %}
+    <div class="stats-bar">
+        <span>Total participanți: <span>{{ nr_total }}</span></span>
+        &nbsp;|&nbsp;
+        <span>Admiși: <span style="color:#155724">{{ nr_admisi }}</span></span>
+        &nbsp;|&nbsp;
+        <span>Respinși: <span style="color:#721c24">{{ nr_total - nr_admisi }}</span></span>
+        &nbsp;|&nbsp;
+        <span>Rată promovare: <span>{% if nr_total > 0 %}{{ "%.0f"|format(nr_admisi/nr_total*100) }}%{% else %}—{% endif %}</span></span>
+    </div>
+
+    <table class="participanti">
+        <thead>
+            <tr>
+                <th style="width:4%">Nr.</th>
+                <th style="width:22%">Nume și Prenume</th>
+                <th style="width:16%">Funcție</th>
+                <th style="width:8%" class="center">Tentative</th>
+                <th style="width:10%" class="center">Scor (max)</th>
+                <th style="width:10%" class="center">Calificativ</th>
+                <th style="width:12%" class="center">Data eval.</th>
+                <th style="width:18%" class="center semn-cell">Semnătură</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in participanti %}
+            <tr>
+                <td class="center">{{ loop.index }}</td>
+                <td>{{ p.nume }}</td>
+                <td>{{ p.functie }}</td>
+                <td class="center">{{ p.nr_tentative }} / 3</td>
+                <td class="center"><strong>{{ p.scor_max }}/5</strong></td>
+                <td class="center {% if p.scor_max >= 3 %}admis{% else %}respins{% endif %}">
+                    {% if p.scor_max >= 3 %}ADMIS{% else %}RESPINS{% endif %}
+                </td>
+                <td class="center">{{ p.ultima_data[:10] if p.ultima_data else '—' }}</td>
+                <td class="semn-cell">&nbsp;</td>
+            </tr>
+            {% endfor %}
+            {% if not participanti %}
+            <tr>
+                <td colspan="8" style="text-align:center; padding:20px; color:#999;">
+                    Nu există evaluări înregistrate pentru această secție și temă.
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <div class="legal">
+        Prezentul proces verbal atestă că personalul din secția/compartimentul <strong>{{ sectie }}</strong>
+        al Spitalului Municipal Dr. Gheorghe Marinescu a parcurs modulul de educație continuă
+        <strong>„{{ tema.titlu }}"</strong> aferent lunii <strong>{{ luni[tema.luna] }} {{ tema.an }}</strong>,
+        în conformitate cu prevederile privind educația medicală continuă și cu reglementările interne ale unității.
+        Calificativul <em>ADMIS</em> se acordă pentru minimum 3 răspunsuri corecte din 5.
+    </div>
+
+    <div class="semnaturi">
+        <div class="semnatura-box">
+            <div class="linie">Director de Îngrijiri / Instructor</div>
+        </div>
+        <div class="semnatura-box">
+            <div class="linie">Șef Secție {{ sectie }}</div>
+        </div>
+    </div>
+
+    <div class="footer-doc">
+        Document generat automat &mdash; Platforma Educație Continuă &mdash;
+        Spital Municipal Dr. Gheorghe Marinescu &mdash; Nr. {{ nr_pv }} / {{ data_azi }}
+    </div>
+
+</div>
+</body>
+</html>

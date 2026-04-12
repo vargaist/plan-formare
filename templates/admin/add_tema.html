@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Temă Nouă{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+            <h4 class="fw-bold mb-0"><i class="fas fa-plus-circle text-primary me-2"></i>Adaugă Temă Nouă</h4>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Titlul Temei <span class="text-danger">*</span></label>
+                            <input type="text" name="titlu" class="form-control form-control-lg"
+                                   placeholder="ex: Igiena mâinilor și prevenirea infecțiilor nosocomiale" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Descriere scurtă</label>
+                            <textarea name="descriere" class="form-control" rows="2"
+                                      placeholder="Rezumat al conținutului temei (opțional)"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Luna <span class="text-danger">*</span></label>
+                            <select name="luna" class="form-select" required>
+                                {% for nr, nume in luni.items() %}
+                                <option value="{{ nr }}">{{ nume }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Anul <span class="text-danger">*</span></label>
+                            <select name="an" class="form-select" required>
+                                {% for an in range(an_curent - 1, an_curent + 3) %}
+                                <option value="{{ an }}" {% if an == an_curent %}selected{% endif %}>{{ an }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Personal Destinatar</label>
+                            <select name="tip_personal" class="form-select">
+                                <option value="ambele">Toți (medical + nonmedical)</option>
+                                <option value="medical">Doar Personal Medical</option>
+                                <option value="nonmedical">Doar Personal Nonmedical</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info border-0 py-2 mb-3">
+                        <i class="fas fa-info-circle me-1"></i>
+                        <strong>Material prezentare:</strong> încarcă un fișier <strong>PDF</strong> (recomandat — afișare perfectă) sau <strong>PPT/PPTX</strong>. Poți încărca ambele sau doar unul.
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-file-pdf text-danger me-1"></i>Prezentare PDF
+                                <span class="badge bg-success ms-1">Recomandat</span>
+                            </label>
+                            <input type="file" name="fisier_pdf" class="form-control" accept=".pdf">
+                            <small class="text-muted">Exportă PPT-ul ca PDF din PowerPoint → afișare exactă</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-file-powerpoint text-warning me-1"></i>Prezentare PPT/PPTX
+                            </label>
+                            <input type="file" name="fisier_ppt" class="form-control" accept=".ppt,.pptx">
+                            <small class="text-muted">Fișier .ppt sau .pptx (se convertește în imagini)</small>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-video text-dark me-1"></i>Înregistrare Video
+                            </label>
+                            <input type="file" name="fisier_video" class="form-control" accept=".mp4,.avi,.mov,.wmv,.mkv,.webm">
+                            <small class="text-muted">Fișier video (MP4, AVI, MOV, MKV) — max 500MB</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="activa" id="activa" checked>
+                            <label class="form-check-label fw-semibold" for="activa">
+                                Temă activă (vizibilă pentru personal)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info border-0">
+                        <i class="fas fa-arrow-right me-2"></i>
+                        După salvare, vei fi redirecționat automat la <strong>configurarea quiz-ului</strong> de 5 întrebări.
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="fas fa-save me-2"></i>Salvează și Configurează Quiz
+                        </button>
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-lg">Anulează</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

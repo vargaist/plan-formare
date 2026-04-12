@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+env/
+*.egg-info/
+
+# Environment & secrets
+.env
+*.env
+
+# Database (contains real user data — keep out of git)
+educatie.db
+*.sqlite
+*.db
+
+# Uploaded content (large files — add manually or use Git LFS)
+uploads/pptx/*.pptx
+uploads/pptx/~$*
+uploads/pdf/*.pdf
+uploads/videos/
+uploads/slides/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp

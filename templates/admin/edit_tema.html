@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Editează Tema{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+            <h4 class="fw-bold mb-0"><i class="fas fa-edit text-primary me-2"></i>Editează Tema</h4>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Titlul Temei <span class="text-danger">*</span></label>
+                            <input type="text" name="titlu" class="form-control form-control-lg"
+                                   value="{{ tema.titlu }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Descriere scurtă</label>
+                            <textarea name="descriere" class="form-control" rows="2">{{ tema.descriere or '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Luna</label>
+                            <select name="luna" class="form-select" required>
+                                {% for nr, nume in luni.items() %}
+                                <option value="{{ nr }}" {% if nr == tema.luna %}selected{% endif %}>{{ nume }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Anul</label>
+                            <select name="an" class="form-select" required>
+                                {% for an in range(an_curent - 2, an_curent + 3) %}
+                                <option value="{{ an }}" {% if an == tema.an %}selected{% endif %}>{{ an }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Personal Destinatar</label>
+                            <select name="tip_personal" class="form-select">
+                                <option value="ambele" {% if tema.tip_personal == 'ambele' %}selected{% endif %}>Toți</option>
+                                <option value="medical" {% if tema.tip_personal == 'medical' %}selected{% endif %}>Doar Medical</option>
+                                <option value="nonmedical" {% if tema.tip_personal == 'nonmedical' %}selected{% endif %}>Doar Nonmedical</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info border-0 py-2 mb-3">
+                        <i class="fas fa-info-circle me-1"></i>
+                        <strong>Material prezentare:</strong> încarcă <strong>PDF</strong> (recomandat) sau <strong>PPT/PPTX</strong>, sau ambele.
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-file-pdf text-danger me-1"></i>Prezentare PDF
+                                <span class="badge bg-success ms-1">Recomandat</span>
+                            </label>
+                            {% if tema.fisier_pdf %}
+                            <div class="alert alert-success py-2 mb-2">
+                                <i class="fas fa-check-circle me-1"></i>
+                                PDF curent: <strong>{{ tema.fisier_pdf.split('_', 1)[1] if '_' in tema.fisier_pdf else tema.fisier_pdf }}</strong>
+                            </div>
+                            {% endif %}
+                            <input type="file" name="fisier_pdf" class="form-control" accept=".pdf">
+                            <small class="text-muted">Exportă PPT ca PDF → afișare exactă în browser</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-file-powerpoint text-warning me-1"></i>Prezentare PPT/PPTX
+                            </label>
+                            {% if tema.fisier_ppt %}
+                            <div class="alert alert-success py-2 mb-2">
+                                <i class="fas fa-check-circle me-1"></i>
+                                PPT curent: <strong>{{ tema.fisier_ppt.split('_', 1)[1] if '_' in tema.fisier_ppt else tema.fisier_ppt }}</strong>
+                            </div>
+                            {% endif %}
+                            <input type="file" name="fisier_ppt" class="form-control" accept=".ppt,.pptx">
+                            <small class="text-muted">Lasă gol pentru a păstra fișierul existent</small>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-semibold"><i class="fas fa-video text-dark me-1"></i>Înregistrare Video</label>
+                            {% if tema.fisier_video %}
+                            <div class="alert alert-success py-2 mb-2">
+                                <i class="fas fa-check-circle me-1"></i>
+                                Video existent: <strong>{{ tema.fisier_video.split('_', 1)[1] if '_' in tema.fisier_video else tema.fisier_video }}</strong>
+                            </div>
+                            {% endif %}
+                            <input type="file" name="fisier_video" class="form-control" accept=".mp4,.avi,.mov,.wmv,.mkv,.webm">
+                            <small class="text-muted">Lasă gol pentru a păstra videoul existent</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="activa" id="activa"
+                                   {% if tema.activa %}checked{% endif %}>
+                            <label class="form-check-label fw-semibold" for="activa">Temă activă</label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="fas fa-save me-2"></i>Salvează Modificările
+                        </button>
+                        <a href="{{ url_for('admin_quiz', tema_id=tema.id) }}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-question-circle me-2"></i>Editează Quiz
+                        </a>
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-lg">Anulează</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

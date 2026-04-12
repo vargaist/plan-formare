@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Înregistrare Cont{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="text-center mb-4">
+            <i class="fas fa-hospital-alt fa-3x text-primary mb-2"></i>
+            <h5 class="fw-bold text-primary">Spital Municipal Dr. Gheorghe Marinescu</h5>
+            <p class="text-muted">Creează-ți contul pentru platforma de educație continuă</p>
+        </div>
+
+        <div class="card border-0 shadow">
+            <div class="card-body p-4">
+                <h5 class="card-title fw-bold mb-4">
+                    <i class="fas fa-user-plus text-primary me-2"></i>Înregistrare
+                </h5>
+                <form method="POST" autocomplete="off">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Nume și Prenume <span class="text-danger">*</span></label>
+                            <input type="text" name="nume" class="form-control"
+                                   placeholder="ex: Popescu Maria" required autofocus>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Funcție <span class="text-danger">*</span></label>
+                            <select name="functie" class="form-select" required id="selFunctie" onchange="checkAltele(this,'functieAlt')">
+                                <option value="">— Selectează funcția —</option>
+                                {% for f in functii %}
+                                <option value="{{ f }}">{{ f }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="text" id="functieAlt" name="functie_alt" class="form-control mt-2"
+                                   placeholder="Specificați funcția" style="display:none">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Secție <span class="text-danger">*</span></label>
+                            <select name="sectie" class="form-select" required id="selSectie" onchange="checkAltele(this,'sectieAlt')">
+                                <option value="">— Selectează secția —</option>
+                                {% for s in sectii %}
+                                <option value="{{ s }}">{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="text" id="sectieAlt" name="sectie_alt" class="form-control mt-2"
+                                   placeholder="Specificați secția" style="display:none">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Tip Personal <span class="text-danger">*</span></label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="tip_personal"
+                                           value="medical" id="tipMedical" checked>
+                                    <label class="form-check-label" for="tipMedical">
+                                        <i class="fas fa-stethoscope me-1 text-info"></i>Personal Medical
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="tip_personal"
+                                           value="nonmedical" id="tipNonmedical">
+                                    <label class="form-check-label" for="tipNonmedical">
+                                        <i class="fas fa-user me-1 text-secondary"></i>Personal Nonmedical
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Nume Utilizator <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-at text-muted"></i></span>
+                                <input type="text" name="username" class="form-control"
+                                       placeholder="ex: popescu.maria"
+                                       pattern="[a-zA-Z0-9._\-]+" required
+                                       title="Doar litere, cifre, punct sau liniuță">
+                            </div>
+                            <div class="form-text">Fără spații. Îl vei folosi la fiecare autentificare.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Parolă <span class="text-danger">*</span></label>
+                            <input type="password" name="parola" class="form-control"
+                                   placeholder="min. 6 caractere" minlength="6" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Confirmă Parola <span class="text-danger">*</span></label>
+                            <input type="password" name="confirma" class="form-control"
+                                   placeholder="repetă parola" minlength="6" required>
+                        </div>
+                    </div>
+
+                    <script>
+                    function checkAltele(sel, inputId) {
+                        document.getElementById(inputId).style.display = sel.value === 'Altele' ? 'block' : 'none';
+                    }
+                    </script>
+                    <button type="submit" class="btn btn-primary w-100 btn-lg fw-bold">
+                        <i class="fas fa-user-plus me-2"></i>Creează Contul
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <span class="text-muted">Ai deja cont?</span>
+            <a href="{{ url_for('login') }}" class="ms-1 fw-semibold">Autentifică-te</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

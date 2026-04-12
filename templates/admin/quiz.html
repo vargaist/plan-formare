@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block title %}Bancă Întrebări — {{ tema.titlu }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+            <div>
+                <h4 class="fw-bold mb-0"><i class="fas fa-question-circle text-primary me-2"></i>Bancă de Întrebări Quiz</h4>
+                <small class="text-muted">{{ tema.titlu }} &mdash; {{ luni[tema.luna] }} {{ tema.an }}</small>
+            </div>
+        </div>
+
+        <!-- Statistici bancă -->
+        <div class="alert {% if intrebari|length >= 5 %}alert-success{% else %}alert-warning{% endif %} border-0 mb-4">
+            <i class="fas fa-info-circle me-2"></i>
+            Bancă: <strong>{{ intrebari|length }} întrebări</strong>.
+            {% if intrebari|length < 5 %}
+            Ai nevoie de <strong>minimum 5</strong> pentru ca quiz-ul să funcționeze.
+            {% elif intrebari|length == 5 %}
+            Quiz-ul are exact 5 întrebări (fără varietate). Adaugă mai multe pentru teste diferite la fiecare tentativă.
+            {% else %}
+            La fiecare tentativă se aleg <strong>5 aleatorii</strong> din cele {{ intrebari|length }}.
+            {% endif %}
+        </div>
+
+        <!-- Buton generare AI -->
+        <div class="card border-0 shadow-sm mb-4 border-start border-4 border-primary">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-start gap-3">
+                    <i class="fas fa-robot fa-2x text-primary mt-1"></i>
+                    <div class="flex-grow-1">
+                        <h5 class="fw-bold mb-1">Generare automată cu AI</h5>
+                        <p class="text-muted mb-3 small">
+                            Generează întrebări automat din materialul temei (PDF sau PPT).
+                            <strong>Fără cheie API</strong> — funcționează direct din text, gratuit.
+                            Cu cheie OpenAI (<code>sk-...</code>) sau Gemini (<code>AIza...</code>) → calitate mai bună.
+                            Întrebările sunt adăugate în bancă, nu înlocuiesc cele existente.
+                        </p>
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <div class="d-flex align-items-center gap-2">
+                                <label class="form-label mb-0 fw-semibold small">Număr întrebări:</label>
+                                <select id="nrIntrebari" class="form-select form-select-sm" style="width:auto">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="15">15</option>
+                                    <option value="20">20</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" id="btnGenereaza" onclick="genereazaAI()">
+                                <i class="fas fa-magic me-2"></i>Generează cu AI
+                            </button>
+                        </div>
+                        <div id="aiStatus" class="mt-3" style="display:none"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bancă întrebări existente -->
+        {% if intrebari %}
+        <h5 class="fw-bold mb-3"><i class="fas fa-list me-2 text-secondary"></i>Întrebări în bancă ({{ intrebari|length }})</h5>
+        {% for intr in intrebari %}
+        {% set corecte = intr.raspuns_corect.split(',') %}
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
+                <span class="fw-semibold small text-primary">#{{ loop.index }}</span>
+                <form method="POST" action="{{ url_for('admin_delete_intrebare', intrebare_id=intr.id) }}"
+                      onsubmit="return confirm('Ștergi această întrebare?')" class="mb-0">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="fas fa-trash me-1"></i>Șterge
+                    </button>
+                </form>
+            </div>
+            <div class="card-body py-3">
+                <p class="fw-semibold mb-2">{{ intr.intrebare }}</p>
+                <div class="row g-2">
+                    {% for litera, text in [('a', intr.raspuns_a), ('b', intr.raspuns_b), ('c', intr.raspuns_c), ('d', intr.raspuns_d)] %}
+                    <div class="col-md-6">
+                        <div class="p-2 rounded border small
+                            {% if litera in corecte %}bg-success bg-opacity-10 border-success text-success fw-semibold
+                            {% else %}bg-light border-light text-muted{% endif %}">
+                            <span class="badge me-1 {% if litera in corecte %}bg-success{% else %}bg-secondary{% endif %}">{{ litera|upper }}</span>
+                            {{ text }}
+                            {% if litera in corecte %}<i class="fas fa-check ms-1"></i>{% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body text-center py-5 text-muted">
+                <i class="fas fa-inbox fa-3x mb-3"></i>
+                <p class="mb-0">Nu există întrebări în bancă. Generează cu AI sau adaugă manual.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Formular adăugare manuală -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold mb-0"><i class="fas fa-plus-circle text-success me-2"></i>Adaugă întrebare manual</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" id="formAdauga">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Textul întrebării <span class="text-danger">*</span></label>
+                        <textarea name="intrebare" class="form-control" rows="2"
+                                  placeholder="Introduceți întrebarea..." required></textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        {% for litera in ['a', 'b', 'c', 'd'] %}
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <div class="input-group-text bg-light">
+                                    <div class="form-check mb-0">
+                                        <input class="form-check-input" type="checkbox"
+                                               name="corect" value="{{ litera }}" id="corect_{{ litera }}">
+                                        <label class="form-check-label fw-bold text-primary" for="corect_{{ litera }}">
+                                            {{ litera|upper }}
+                                        </label>
+                                    </div>
+                                </div>
+                                <input type="text" name="{{ litera }}" class="form-control"
+                                       placeholder="Varianta {{ litera|upper }}" required>
+                            </div>
+                            <small class="text-muted ms-1">Bifează dacă <strong>{{ litera|upper }}</strong> e corect</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="alert alert-warning border-0 py-2 mb-3 small" id="warnCorect" style="display:none">
+                        <i class="fas fa-exclamation-triangle me-1"></i>Selectează cel puțin un răspuns corect!
+                    </div>
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="fas fa-plus me-2"></i>Adaugă în bancă
+                    </button>
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary ms-2">Finalizează</a>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('formAdauga').addEventListener('submit', function(e) {
+    const checked = document.querySelectorAll('input[name="corect"]:checked');
+    const warn = document.getElementById('warnCorect');
+    if (checked.length === 0) {
+        warn.style.display = 'block';
+        e.preventDefault();
+    } else {
+        warn.style.display = 'none';
+    }
+});
+
+function genereazaAI() {
+    const btn = document.getElementById('btnGenereaza');
+    const status = document.getElementById('aiStatus');
+    const nr = document.getElementById('nrIntrebari').value;
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generez cu AI...';
+    status.style.display = 'block';
+    status.innerHTML = '<div class="alert alert-info border-0 py-2 small"><i class="fas fa-spinner fa-spin me-2"></i>Claude AI analizează materialul și generează întrebările... Poate dura 15-30 secunde.</div>';
+
+    const formData = new FormData();
+    formData.append('nr_intrebari', nr);
+
+    fetch('{{ url_for("admin_generate_quiz_ai", tema_id=tema.id) }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.ok) {
+            status.innerHTML = '<div class="alert alert-success border-0 py-2 small"><i class="fas fa-check-circle me-2"></i>' + data.mesaj + ' <strong>Reîncarcă pagina pentru a le vedea.</strong></div>';
+            setTimeout(() => { window.location.reload(); }, 1500);
+        } else {
+            status.innerHTML = '<div class="alert alert-danger border-0 py-2 small"><i class="fas fa-exclamation-circle me-2"></i>' + (data.error || 'Eroare necunoscută') + '</div>';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-magic me-2"></i>Generează cu AI';
+        }
+    })
+    .catch(err => {
+        status.innerHTML = '<div class="alert alert-danger border-0 py-2 small"><i class="fas fa-exclamation-circle me-2"></i>Eroare de rețea: ' + err + '</div>';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-magic me-2"></i>Generează cu AI';
+    });
+}
+</script>
+{% endblock %}

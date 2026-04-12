@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-11">
+
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h4 class="fw-bold mb-1" style="color:var(--navy)">
+                    <i class="fas fa-tachometer-alt me-2" style="color:var(--blue)"></i>Dashboard Administrator
+                </h4>
+                <p class="text-muted mb-0 small">Bine ai venit în panoul de administrare</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ url_for('admin_users') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-users me-1"></i>Conturi Personal
+                </a>
+                <a href="{{ url_for('admin_add_tema') }}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle me-1"></i>Temă Nouă
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistici -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="dash-stat" style="background:linear-gradient(135deg,#1a73e8,#4a9eff)">
+                    <div class="num">{{ stats.total_teme }}</div>
+                    <div class="lbl">Teme Active</div>
+                    <i class="fas fa-book icon"></i>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="dash-stat" style="background:linear-gradient(135deg,#0097a7,#26c6da)">
+                    <div class="num">{{ stats.total_users }}</div>
+                    <div class="lbl">Utilizatori</div>
+                    <i class="fas fa-users icon"></i>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="dash-stat" style="background:linear-gradient(135deg,#1b8a4d,#34c97a)">
+                    <div class="num">{{ stats.total_sesiuni }}</div>
+                    <div class="lbl">Evaluări</div>
+                    <i class="fas fa-check-circle icon"></i>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="dash-stat" style="background:linear-gradient(135deg,#e67e22,#f39c12)">
+                    <div class="num">{{ "%.1f"|format(stats.medie_scor) }}/5</div>
+                    <div class="lbl">Scor Mediu</div>
+                    <i class="fas fa-star icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabel teme -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center" style="background:var(--bg)">
+                <span><i class="fas fa-list me-2" style="color:var(--blue)"></i>Teme Configurate</span>
+                <a href="{{ url_for('admin_rapoarte') }}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-chart-bar me-1"></i>Rapoarte
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if not teme %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-folder-open fa-3x mb-3 d-block" style="opacity:.3"></i>
+                    <p>Nu există teme. <a href="{{ url_for('admin_add_tema') }}">Adaugă prima temă</a></p>
+                </div>
+                {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Temă</th>
+                                <th>Perioadă</th>
+                                <th>Personal</th>
+                                <th class="text-center">Materiale</th>
+                                <th class="text-center">Quiz</th>
+                                <th class="text-center">Participanți</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center">Acțiuni</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tema in teme %}
+                            <tr>
+                                <td>
+                                    <span class="fw-semibold" style="color:var(--navy)">{{ tema.titlu }}</span>
+                                    {% if tema.descriere %}
+                                    <br><small class="text-muted">{{ tema.descriere[:60] }}{% if tema.descriere|length > 60 %}...{% endif %}</small>
+                                    {% endif %}
+                                </td>
+                                <td class="text-nowrap">
+                                    <span class="fw-semibold">{{ luni[tema.luna] }}</span><br>
+                                    <small class="text-muted">{{ tema.an }}</small>
+                                </td>
+                                <td>
+                                    {% if tema.tip_personal == 'medical' %}<span class="badge bg-info">Medical</span>
+                                    {% elif tema.tip_personal == 'nonmedical' %}<span class="badge bg-secondary">Nonmedical</span>
+                                    {% else %}<span class="badge bg-primary">Toți</span>{% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if tema.fisier_ppt %}<span class="badge bg-danger me-1"><i class="fas fa-file-powerpoint"></i></span>{% endif %}
+                                    {% if tema.fisier_video %}<span class="badge" style="background:#212529"><i class="fas fa-video"></i></span>{% endif %}
+                                    {% if not tema.fisier_ppt and not tema.fisier_video %}<span class="text-muted">—</span>{% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if tema.nr_intrebari >= 5 %}
+                                    <span class="badge bg-success"><i class="fas fa-check me-1"></i>{{ tema.nr_intrebari }} întrebări</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">{{ tema.nr_intrebari }}/5</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge" style="background:var(--bg);color:var(--text);border:1px solid var(--border);font-size:.8rem">{{ tema.nr_completari }}</span>
+                                </td>
+                                <td class="text-center">
+                                    {% if tema.activa %}
+                                    <span class="badge bg-success"><i class="fas fa-eye me-1"></i>Activă</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary"><i class="fas fa-eye-slash me-1"></i>Inactivă</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    <a href="{{ url_for('admin_quiz', tema_id=tema.id) }}" class="btn btn-sm btn-outline-primary me-1" title="Quiz">
+                                        <i class="fas fa-question-circle"></i>
+                                    </a>
+                                    <a href="{{ url_for('admin_edit_tema', tema_id=tema.id) }}" class="btn btn-sm btn-outline-secondary me-1" title="Editează">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('admin_toggle_tema', tema_id=tema.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm {% if tema.activa %}btn-outline-warning{% else %}btn-outline-success{% endif %} me-1"
+                                                title="{{ 'Dezactivează' if tema.activa else 'Activează' }}">
+                                            <i class="fas {% if tema.activa %}fa-eye-slash{% else %}fa-eye{% endif %}"></i>
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin_delete_tema', tema_id=tema.id) }}" class="d-inline"
+                                          onsubmit="return confirm('Ștergi tema \'{{ tema.titlu }}\'?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Șterge">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
