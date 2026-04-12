@@ -148,6 +148,8 @@ def init_db():
         'ALTER TABLE sesiuni ADD COLUMN tentativa INTEGER DEFAULT 1',
         'ALTER TABLE sesiuni ADD COLUMN user_id INTEGER',
         'ALTER TABLE teme ADD COLUMN fisier_pdf TEXT',
+        'ALTER TABLE teme ADD COLUMN trimestrial INTEGER DEFAULT 0',
+        'ALTER TABLE sesiuni ADD COLUMN trimestru INTEGER DEFAULT 0',
     ]:
         try:
             db.execute(migration)
